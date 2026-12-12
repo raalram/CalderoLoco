@@ -15,7 +15,7 @@ namespace CalderoLoco
             
 
             //agregamos los nodos hijos
-            a.AgregarOpcion("B", "C", "¡Maldita sea! tu padre trataba mejor a los clientes");
+            a.AgregarOpcion("B", "Está cerrado", "¡Maldita sea! tu padre trataba mejor a los clientes");
 
             var b=a.AgregarOpcion("C", "Adelante, está abierto", "¡Qué bien! ¿Qué hay de comer?");
             b.AgregarOpcion("D", "Sopa de dragón", "¡Qué buena! ¡Mi favorita! Sírvame un plato bien grande");

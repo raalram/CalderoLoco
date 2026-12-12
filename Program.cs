@@ -6,23 +6,23 @@ namespace CalderoLoco
 {
     internal class Program
     {
-        static Juego CrearPartida()
+        static Juego CrearPartida(CatalogoABB catalogo)
         {
             Juego juego = new Juego();
 
             // Creamos los ingredientes
-            Ingrediente escamas = new Ingrediente(1, "Escamas de dragón", "Escamas mágicas");
-            Ingrediente polvo = new Ingrediente( 2, "Lava de volcán", "Lava siempre incandescente");
-            Ingrediente seta = new Ingrediente( 3, "Setas de fuego", "Setas de veneno picante");
-            Ingrediente filete = new Ingrediente(4, "Filete de vaca loca", "Dosis de locura");
-            Ingrediente salsa = new Ingrediente(5, "Salsa de tomates bravos", "Salsa picante enérgica");
-            Ingrediente patatas = new Ingrediente(6, "Patatas hambrientas", "Patatas que nunca sacian");
-            Ingrediente harina = new Ingrediente(7, "Harina lunar", "Espesa");
-            Ingrediente azucar = new Ingrediente(8, "Azúcar estelar", "Dulce de otra galaxia");
-            Ingrediente caramelo = new Ingrediente(9, "Caramelo de unicornio", "Sabor a arcoiris");
-            Ingrediente lagrimas = new Ingrediente(10, "Lágrimas de cocodrilo", "Para no parar de llorar");
-            Ingrediente limon = new Ingrediente(11, "Limón dulce", "Sabor agridulce");
-            Ingrediente baba = new Ingrediente(12, "Baba de caracol", "Muy espumosa");
+            Ingrediente escamas = new Ingrediente(1, "Escamas de dragón", "Escamas mágicas", 100);
+            Ingrediente polvo = new Ingrediente( 2, "Lava de volcán", "Lava siempre incandescente", 150);
+            Ingrediente seta = new Ingrediente( 3, "Setas de fuego", "Setas de veneno picante", 80);
+            Ingrediente filete = new Ingrediente(4, "Filete de vaca loca", "Dosis de locura", 200);
+            Ingrediente salsa = new Ingrediente(5, "Salsa de tomates bravos", "Salsa picante enérgica", 60);
+            Ingrediente patatas = new Ingrediente(6, "Patatas hambrientas", "Patatas que nunca sacian", 120);
+            Ingrediente harina = new Ingrediente(7, "Harina lunar", "Espesa", 50);
+            Ingrediente azucar = new Ingrediente(8, "Azúcar estelar", "Dulce de otra galaxia", 80);
+            Ingrediente caramelo = new Ingrediente(9, "Caramelo de unicornio", "Sabor a arcoiris", 100);
+            Ingrediente lagrimas = new Ingrediente(10, "Lágrimas de cocodrilo", "Para no parar de llorar", 70);
+            Ingrediente limon = new Ingrediente(11, "Limón dulce", "Sabor agridulce", 40);
+            Ingrediente baba = new Ingrediente(12, "Baba de caracol", "Muy espumosa", 60);
 
             // Colocamos los ingredientes en el suelo
             juego.Suelo.Insertar(escamas);
@@ -37,6 +37,20 @@ namespace CalderoLoco
             juego.Suelo.Insertar(lagrimas);
             juego.Suelo.Insertar(limon);
             juego.Suelo.Insertar(baba);
+
+            //guardamos los ingredientes en el catálogo. Los guardamos de forma "desordenada" para que el ABB los ordene por id.
+            catalogo.Insertar(patatas);  // 6: raíz
+            catalogo.Insertar(seta);     // 3
+            catalogo.Insertar(caramelo); // 9
+            catalogo.Insertar(escamas);  // 1
+            catalogo.Insertar(filete);   // 4
+            catalogo.Insertar(harina);  // 7
+            catalogo.Insertar(limon);   // 11
+            catalogo.Insertar(polvo);   // 2
+            catalogo.Insertar(salsa);   // 5
+            catalogo.Insertar(azucar);  // 8
+            catalogo.Insertar(lagrimas);// 10
+            catalogo.Insertar(baba);    // 12
 
             juego.ProgramarPedidoActual();
 
@@ -130,7 +144,7 @@ namespace CalderoLoco
         {
             while (true)
             {
-                Console.WriteLine("Árbol de diálogo: 1. Conversar | 2. Preorden | 3. Por niveles | 4. Estadísticas | 0. Volver");
+                Console.WriteLine("Árbol de diálogo: 1. Conversar | 2. Recorrido del árbol en preorden | 3. Recorrido del árbol en postorden  | 4. Recorrido del árbol por niveles | 5. Estadísticas | 0. Volver");
                 int opcion = LeerEntero("> ");
                 switch (opcion)
                 {
@@ -163,14 +177,104 @@ namespace CalderoLoco
                         break;
                     case 3:
                         if (arbol.Raiz == null) Console.WriteLine("El árbol está vacío.");
+                        else Console.Write(arbol.Postorden());
+                        break;
+                    case 4:
+                        if (arbol.Raiz == null) Console.WriteLine("El árbol está vacío.");
                         foreach (NodoDialogo nodo in arbol.PorNiveles())
                             Console.WriteLine(nodo.Id + ": " + nodo.Texto);
                         break;
-                    case 4:
+                    case 5:
                         Console.WriteLine("Nodos: " + arbol.ContarNodos());
                         Console.WriteLine("Finales: " + arbol.ContarFinales());
                         Console.WriteLine("Altura: " + arbol.Altura());
                         break;
+                    default:
+                        Console.WriteLine("Opción no válida.");
+                        break;
+                }
+            }
+        }
+        static void MostrarCatalogo(CatalogoABB catalogo)
+        {
+            while (true)
+            {
+                Console.WriteLine("Catálogo ABB: 1. Insertar | 2. Buscar por Id | 3. Inorden | 4. Altura y cantidad | 5. Dibujar | 6. Eliminar del catálogo | 0. Volver");
+                int opcion = LeerEntero("> ");
+                switch (opcion)
+                {
+                    case 0:
+                        return;
+                    case 1:
+                        {
+                            int id = LeerEntero("Id del nuevo ingrediente (0 para cancelar): ");
+                            if (id == 0) break;
+                            if (id < 0)
+                            {
+                                Console.WriteLine("El identificador debe ser positivo.");
+                                break;
+                            }
+                            if (catalogo.Buscar(id, out _) != null)
+                            {
+                                Console.WriteLine("Ya existe un ingrediente con ese Id.");
+                                break;
+                            }
+                            Console.Write("Nombre: ");
+                            string? nombre = Console.ReadLine();
+                            Console.Write("Descripción: ");
+                            string? descripcion = Console.ReadLine();
+                            if (string.IsNullOrWhiteSpace(nombre) || string.IsNullOrWhiteSpace(descripcion))
+                            {
+                                Console.WriteLine("No se ha insertado: el nombre y la descripción son obligatorios.");
+                                break;
+                            }
+                            Console.Write("Valor energético: ");
+                            int valorEnergetico = LeerEntero("> ");
+                            Ingrediente nuevo = new Ingrediente(id, nombre, descripcion, valorEnergetico);
+                            if (catalogo.Insertar(nuevo))
+                                Console.WriteLine("Ingrediente insertado en el catálogo. El suelo y las recetas no cambian.");
+                            else
+                                Console.WriteLine("No se ha insertado: el Id ya existe.");
+                            break;
+                        }
+                    case 2:
+                        {
+                            int id = LeerEntero("Id que quieres buscar: ");
+                            Ingrediente? encontrado = catalogo.Buscar(id, out int comparaciones);
+                            if (encontrado == null)
+                                Console.WriteLine("No se ha encontrado ese ingrediente en el catálogo.");
+                            else
+                                Console.WriteLine("Ingrediente encontrado: " + encontrado);
+                            Console.WriteLine("Comparaciones: " + comparaciones);
+                            break;
+                        }
+                    case 3:
+                        if (catalogo.Cantidad == 0)
+                            Console.WriteLine("El catálogo está vacío.");
+                        else
+                            foreach (Ingrediente ingrediente in catalogo.Inorden())
+                                Console.WriteLine(ingrediente);
+                        break;
+                    case 4:
+                        Console.WriteLine("Cantidad: " + catalogo.Cantidad);
+                        Console.WriteLine("Altura: " + catalogo.Altura());
+                        break;
+                    case 5:
+                        if (catalogo.Cantidad == 0)
+                            Console.WriteLine("El catálogo está vacío.");
+                        else
+                            Console.Write(catalogo.Dibujar());
+                        break;
+                    case 6:
+                        {
+                            int id = LeerEntero("Id que quieres eliminar del catálogo (0 para cancelar): ");
+                            if (id == 0) break;
+                            if (catalogo.Eliminar(id))
+                                Console.WriteLine("Ingrediente eliminado del catálogo. El suelo, el inventario y las recetas no cambian.");
+                            else
+                                Console.WriteLine("No se ha eliminado: ese Id no existe en el catálogo.");
+                            break;
+                        }
                     default:
                         Console.WriteLine("Opción no válida.");
                         break;
@@ -184,7 +288,8 @@ namespace CalderoLoco
             Console.InputEncoding = System.Text.Encoding.UTF8;
 
             Console.WriteLine("Objetivo: completar 4 pedidos correctamente para mantener el restaurante abierto.");
-            Juego juego = CrearPartida();
+            CatalogoABB catalogo = new CatalogoABB();
+            Juego juego = CrearPartida(catalogo);
             ArbolDialogo dialogo = DialogoDragon.CrearDialogo();
             Console.WriteLine(juego.ProcesarEvento());
             Console.WriteLine(juego.ProcesarEvento());
@@ -194,18 +299,19 @@ namespace CalderoLoco
                 Console.WriteLine();
                 Console.WriteLine("=== CALDERO LOCO ===");
                 Console.WriteLine("Pedidos correctos: " + juego.PedidosCorrectos + "/4");
-                Console.WriteLine("1. Ver la sala");
-                Console.WriteLine("2. Recoger ingrediente (registra la acción)");
-                Console.WriteLine("3. Soltar ingrediente (lo elimina del inventario y registra la acción)");
-                Console.WriteLine("4. Ver inventario");
-                Console.WriteLine("5. Deshacer última acción");
-                Console.WriteLine("6. Ver siguiente evento");
-                Console.WriteLine("7. Procesar evento");
-                Console.WriteLine("8. Preparar el plato con todo el inventario");
-                Console.WriteLine("9. Registrar acción: recoger o soltar");
-                Console.WriteLine("10. Añadir evento de llegada de un visitante");
-                Console.WriteLine("11. Buscar ingrediente en el inventario");
+                Console.WriteLine("1. Ver la sala (actividad 1)");
+                Console.WriteLine("2. Recoger ingrediente (registra la acción) (actividad 1)");
+                Console.WriteLine("3. Soltar ingrediente (lo elimina del inventario y registra la acción) (actividad 1)");
+                Console.WriteLine("4. Ver inventario (actividad 1)");
+                Console.WriteLine("5. Deshacer última acción (actividad 1)");
+                Console.WriteLine("6. Ver siguiente evento (actividad 1)");
+                Console.WriteLine("7. Procesar evento (actividad 1)");
+                Console.WriteLine("8. Preparar el plato con todo el inventario (actividad 1)");
+                Console.WriteLine("9. Registrar acción: recoger o soltar (actividad 1)");
+                Console.WriteLine("10. Añadir evento de llegada de un visitante (actividad 1)");
+                Console.WriteLine("11. Buscar ingrediente en el inventario (actividad 1)");
                 Console.WriteLine("12. Árbol de diálogo (actividad 2)");
+                Console.WriteLine("13. Catálogo de ingredientes (ABB) (actividad 2)");
                 Console.WriteLine("0. Salir");
 
                 int opcion = LeerEntero("> ");
@@ -279,6 +385,9 @@ namespace CalderoLoco
                         }
                         case 12:
                             MostrarDialogo(dialogo);
+                            break;
+                        case 13:
+                            MostrarCatalogo(catalogo);
                             break;
                         case 0:
                             return;

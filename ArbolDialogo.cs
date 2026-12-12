@@ -13,8 +13,9 @@ namespace CalderoLoco
             Raiz = raiz;
         }
 
-        // Recorrido en PREORDEN: 1º la raiz y después cada hijo, de izquierda a derecha.
-        // Devuelve el guión completo del diálogo para mostrarlo desde Program.
+                                    //-----RECORRIDOS DEL ÁRBOL-----//
+         
+        //1.- Recorrido en PREORDEN: 1º la raiz y después cada hijo, de izquierda a derecha. Devuelve el guión completo del diálogo para mostrarlo desde Program.
         public string Preorden()
         {
             //comprobamos si la raíz existe
@@ -41,7 +42,54 @@ namespace CalderoLoco
             }
         }
 
-        //Contar nodos (todas las frases)
+        // 2.-Recorrido en POSTORDEN: primero cada hijo y después el nodo actual. Devuelve el guión completo del diálogo para mostrarlo desde Program.
+        public string Postorden()
+        {
+            if (Raiz == null)
+            {
+                return string.Empty;
+            }
+
+            StringBuilder texto = new StringBuilder();
+            Postorden(Raiz, texto);
+            return texto.ToString();
+        }
+        private void Postorden(NodoDialogo nodo, StringBuilder texto)
+        {
+            foreach (NodoDialogo hijo in nodo.Hijos)
+            {
+                Postorden(hijo, texto);
+            }
+
+            // Añadimos el padre después de recorrer todos sus hijos.
+            texto.AppendLine(nodo.Id + ": " + nodo.Texto);
+        }
+
+        // 3.- Recorrido por NIVELES: primero la raíz, después todos los hijos de la raíz, después todos los nietos, etc.
+        public IEnumerable<NodoDialogo> PorNiveles()
+        {
+            //comprobamos si la raíz existe
+            if (Raiz == null)
+            {
+                yield break;
+            }
+            // Usamos una cola
+            Cola<NodoDialogo> cola = new Cola<NodoDialogo>();
+            cola.Encolar(Raiz);
+            while (!cola.EstaVacia())
+            {
+                NodoDialogo nodo = cola.Desencolar();
+                yield return nodo;
+                foreach (NodoDialogo hijo in nodo.Hijos)
+                {
+                    cola.Encolar(hijo);
+                }
+            }
+        }
+
+                                    //-----ESTADÍSTICAS DEL ÁRBOL-----//
+        
+        //a.- Contar todos los nodos (todas las frases)
         public int ContarNodos()
         {
             //comprobamos si la raíz existe
@@ -55,7 +103,6 @@ namespace CalderoLoco
         private int ContarNodos(NodoDialogo nodo)
         {
             // Este nodo cuenta 1, más los nodos de cada uno de sus subárboles.
-            //Creamoe u contador
             int contador = 1;
             foreach (NodoDialogo hijo in nodo.Hijos)
             {
@@ -64,7 +111,7 @@ namespace CalderoLoco
             return contador;
         }
 
-        //Contar hojas (los FINALES)
+        //b.- Contar hojas (los nodos finales)
         public int ContarFinales()
         {
             //comprobamos si la raíz existe
@@ -117,26 +164,6 @@ namespace CalderoLoco
             return 1 + alturaMaxima;
         }
 
-        // Recorrido por niveles: primero la raíz, después todos los hijos de la raíz, después todos los nietos, etc.
-        public IEnumerable<NodoDialogo> PorNiveles()
-        {
-            //comprobamos si la raíz existe
-            if (Raiz == null)
-            {
-                yield break;
-            }
-            // Usamos una cola
-            Cola<NodoDialogo> cola = new Cola<NodoDialogo>();
-            cola.Encolar(Raiz);
-            while (!cola.EstaVacia())
-            {
-                NodoDialogo nodo = cola.Desencolar();
-                yield return nodo;
-                foreach (NodoDialogo hijo in nodo.Hijos)
-                {
-                    cola.Encolar(hijo);
-                }
-            }
-        }
+        
     }
 }
